@@ -55,9 +55,9 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <com.okhttp3.version>4.12.0</com.okhttp3.version>
     <!-- * End: Spring AI Deps -->
     <!-- End: Spring -->
-    <com.google.javascript.version>v20250407</com.google.javascript.version>
+    <com.google.javascript.version>v20261130</com.google.javascript.version>
     <com.googlecode.json-simple.version>1.1.1</com.googlecode.json-simple.version>
-    <com.googlecode.owasp-java-html-sanitizer.version>20240325.1</com.googlecode.owasp-java-html-sanitizer.version>
+    <com.googlecode.owasp-java-html-sanitizer.version>20261110.1</com.googlecode.owasp-java-html-sanitizer.version>
     <org.eclipse.angus.mail.version>2.0.5</org.eclipse.angus.mail.version>
     <commons-collections.version>3.2.2</commons-collections.version>
     <!-- TODO: no GA of commons-fileupload2 2.0.0 exists yet (as of 2026-07) -
@@ -78,10 +78,11 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <!-- Used to have Liquibase logging over logback -->
     <liquibase-slf4j.version>5.1.0</liquibase-slf4j.version>
     <!-- used by jdom has some wrong dependencies -->
-    <jsoup.version>1.22.2</jsoup.version>
+    <jsoup.version>1.24.1</jsoup.version>
     <org.apache.groovy.version>6.0.0</org.apache.groovy.version>
-    <org.apache.poi.version>5.4.1</org.apache.poi.version>
-    <org.bouncycastle.version>1.85</org.bouncycastle.version>
+    <!-- Every org.apache.poi artifact is managed from this version, so that they never diverge -->
+    <org.apache.poi.version>5.5.1</org.apache.poi.version>
+    <org.bouncycastle.version>1.87</org.bouncycastle.version>
     <org.codehaus.cargo.version>0.9</org.codehaus.cargo.version>
     <!-- START: CometD -->
     <org.cometd.version>9.0.1</org.cometd.version>
@@ -96,9 +97,12 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <org.jboss.dmr.version>1.1.1.Final</org.jboss.dmr.version>
     <!-- The library must follow the plugin version -->
     <org.jibx.version>${version.jibx.plugin}</org.jibx.version>
-    <org.json.version>20231013</org.json.version>
+    <org.json.version>20260814</org.json.version>
     <org.less4j.version>1.17.2</org.less4j.version>
     <com.google.protobuf.version>4.33.0</com.google.protobuf.version>
+    <com.google.guava.version>33.8.0-jre</com.google.guava.version>
+    <io.vertx.version>4.5.36</io.vertx.version>
+    <io.opentelemetry.version>1.68.0</io.opentelemetry.version>
     <org.mockito.version>5.23.0</org.mockito.version>
     <org.picketlink.idm.version>1.4.6.Final</org.picketlink.idm.version>
     <org.staxnav.version>0.9.8</org.staxnav.version>
@@ -145,6 +149,14 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
         <groupId>org.apache.groovy</groupId>
         <artifactId>groovy-bom</artifactId>
         <version>${org.apache.groovy.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- Declared before Spring Boot's import, whose own OpenTelemetry version it replaces -->
+      <dependency>
+        <groupId>io.opentelemetry</groupId>
+        <artifactId>opentelemetry-bom</artifactId>
+        <version>${io.opentelemetry.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -355,6 +367,18 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
         <artifactId>jsoup</artifactId>
         <version>${jsoup.version}</version>
       </dependency>
+      <!-- Declared provided by dlp and documents; transitive elsewhere -->
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>${com.google.guava.version}</version>
+      </dependency>
+      <!-- Transitive only: web3j's tuweni-bytes brings Vert.x -->
+      <dependency>
+        <groupId>io.vertx</groupId>
+        <artifactId>vertx-core</artifactId>
+        <version>${io.vertx.version}</version>
+      </dependency>
       <dependency>
         <groupId>org.apache.poi</groupId>
         <artifactId>poi</artifactId>
@@ -378,8 +402,50 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
         </exclusions>
       </dependency>
       <dependency>
+        <groupId>org.apache.poi</groupId>
+        <artifactId>poi-ooxml-full</artifactId>
+        <version>${org.apache.poi.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.poi</groupId>
+        <artifactId>poi-ooxml-lite</artifactId>
+        <version>${org.apache.poi.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.poi</groupId>
+        <artifactId>poi-scratchpad</artifactId>
+        <version>${org.apache.poi.version}</version>
+      </dependency>
+      <dependency>
         <groupId>org.bouncycastle</groupId>
         <artifactId>bcprov-jdk18on</artifactId>
+        <version>${org.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcpkix-jdk18on</artifactId>
+        <version>${org.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcutil-jdk18on</artifactId>
+        <version>${org.bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcjmail-jdk18on</artifactId>
         <version>${org.bouncycastle.version}</version>
       </dependency>
       <!-- Used in Test scope for cometd -->
