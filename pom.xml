@@ -83,7 +83,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <!-- Every org.apache.poi artifact is managed from this version, so that they never diverge -->
     <org.apache.poi.version>5.5.1</org.apache.poi.version>
     <org.bouncycastle.version>1.87</org.bouncycastle.version>
-    <org.codehaus.cargo.version>0.9</org.codehaus.cargo.version>
+    <org.codehaus.cargo.version>1.10.30</org.codehaus.cargo.version>
     <!-- START: CometD -->
     <org.cometd.version>9.0.1</org.cometd.version>
     <!--
